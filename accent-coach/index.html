@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Say It American</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* Layout: sound list on the left, one lesson card with drill rows on the right; stacks on phones. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --fg: #18202b;
+  --muted: #5b6676;
+  --line: #d9dfe7;
+  --accent: #1f4fd1;
+  --accent-soft: #e3eafc;
+  --good: #137a4b;
+  --good-soft: #dcf2e6;
+  --bad: #b3261e;
+  --bad-soft: #fbe3e1;
+  --warn-soft: #fff4d6;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --ipa: "Noto Sans", "Doulos SIL", "Charis SIL", "Lucida Sans Unicode", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b; --surface: #181e28; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2a3342;
+    --accent: #7ea2ff; --accent-soft: #1d2a4a; --good: #5fd39a; --good-soft: #143326;
+    --bad: #ff8a80; --bad-soft: #3a1c1b; --warn-soft: #3a3115; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #181e28; --fg: #e8ecf2; --muted: #9aa5b5; --line: #2a3342;
+  --accent: #7ea2ff; --accent-soft: #1d2a4a; --good: #5fd39a; --good-soft: #143326;
+  --bad: #ff8a80; --bad-soft: #3a1c1b; --warn-soft: #3a3115; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) 48px;
+}
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font: 700 clamp(1.8rem, 4vw, 2.6rem)/1.05 var(--display); margin: 0; letter-spacing: -0.01em; }
+h1 span { color: var(--accent); }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 60ch; }
+.stats { display: flex; gap: 16px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+.stats b { color: var(--fg); font-size: 1.2rem; display: block; }
+.notice { background: var(--warn-soft); border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+nav { display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 760px) { nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; } }
+.navbtn {
+  display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid transparent;
+  background: none; color: var(--fg); font: inherit; padding: 8px 10px; border-radius: 10px; cursor: pointer; flex-shrink: 0;
+}
+.navbtn:hover { background: var(--surface); }
+.navbtn[aria-current="true"] { background: var(--surface); border-color: var(--line); }
+.navbtn .sym { font-family: var(--ipa); font-weight: 600; min-width: 2.6em; color: var(--accent); }
+.navbtn .meter { margin-left: auto; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lesson-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.big-ipa { font: 600 2.6rem/1 var(--ipa); color: var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 14px 18px; }
+.lesson-head h2 { font: 700 1.5rem/1.15 var(--display); margin: 0; text-wrap: balance; }
+.lesson-head p { margin: 4px 0 0; color: var(--muted); }
+.tip { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; max-width: 70ch; }
+.tip strong { display: block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h3 { font: 700 0.8rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+.items { display: flex; flex-direction: column; gap: 10px; }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.item-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.phrase { font-size: 1.15rem; font-weight: 700; flex: 1 1 220px; min-width: 0; }
+.phrase small { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+button.b {
+  font: 700 0.88rem/1 var(--body); padding: 9px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+button.b:hover { border-color: var(--accent); }
+button.b.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+button.b.rec { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+button.b:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.score { font: 700 0.85rem/1 var(--body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: center; }
+.score.hi { background: var(--good-soft); color: var(--good); }
+.score.lo { background: var(--bad-soft); color: var(--bad); }
+.result { font-size: 0.95rem; display: flex; flex-direction: column; gap: 6px; }
+.result .w { padding: 1px 4px; border-radius: 4px; margin-right: 2px; }
+.result .ok { background: var(--good-soft); color: var(--good); }
+.result .miss { background: var(--bad-soft); color: var(--bad); text-decoration: underline wavy; }
+.result .heard { color: var(--muted); }
+.result audio { width: 100%; max-width: 360px; height: 36px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+select, textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+textarea { width: 100%; min-height: 70px; resize: vertical; }
+.how { color: var(--muted); font-size: 0.9rem; max-width: 75ch; }
+.how ol { padding-left: 20px; margin: 6px 0; }
+@media (prefers-reduced-motion: no-preference) { button.b.rec { animation: pulse 1.2s ease-in-out infinite; } }
+@keyframes pulse { 50% { opacity: 0.7; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Say It <span>American</span></h1>
+      <p class="sub">Listen to the model, shadow it, record yourself, and check whether a US English recognizer understood you.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><b id="statTried">0</b>items practiced</div>
+      <div><b id="statAvg">–</b>avg best score</div>
+      <div><b id="statTries">0</b>attempts</div>
+    </div>
+  </header>
+
+  <div class="notice" id="support" hidden></div>
+
+  <div class="controls">
+    <label for="voiceSel">Model voice</label>
+    <select id="voiceSel"><option>Loading voices…</option></select>
+    <label><input type="checkbox" id="keepAudio" checked> Keep my recording for playback</label>
+  </div>
+
+  <div class="layout">
+    <nav id="nav" aria-label="Sounds"></nav>
+    <main class="card" id="lesson"></main>
+  </div>
+
+  <section class="how">
+    <h3>How to practice (15 minutes a day beats an hour on Sunday)</h3>
+    <ol>
+      <li>Press <b>Hear</b>, then <b>Slow</b>. Repeat out loud three times without recording.</li>
+      <li>Press <b>Speak</b>, say the phrase, and play back your recording. Compare it with the model by ear. This step does most of the work.</li>
+      <li>The score is the share of words a US English recognizer heard correctly. Above 90 means you were understood. It cannot judge stress, rhythm, or how "native" you sound.</li>
+      <li>Use <b>Daily mix</b> to get your six weakest items each day.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const LESSONS = [
+  { id: "th", sym: "θ ð", title: "TH: think, this", why: "Usually replaced with T/D or S/Z. It is the most noticeable consonant in a non-native accent.",
+    tip: "Put the tip of your tongue lightly between your teeth and push air through. Keep the air moving; if it stops, you get T or D. θ (think) is just air. ð (this) adds voice.",
+    pairs: [["thin","tin"],["three","tree"],["they","day"],["thank","tank"],["then","den"]],
+    sentences: ["I think those three things are worth it.", "This is the third Thursday this month.", "My brother and father thought about it together."] },
+  { id: "vw", sym: "v w", title: "V vs W: very, wide", why: "Many speakers use one sound for both letters, so 'vest' and 'west' sound the same.",
+    tip: "V: top teeth rest on your lower lip, then buzz. W: round your lips like starting 'oo'. Your teeth never touch your lip.",
+    pairs: [["vest","west"],["vine","wine"],["vet","wet"],["veil","whale"],["verse","worse"]],
+    sentences: ["We visited a very wide valley.", "What was the value of the vote?", "Will you wear the violet vest?"] },
+  { id: "flap", sym: "ɾ", title: "Flap T: water, better", why: "Between two vowels Americans turn T into a fast tap that sounds close to D. A crisp T is one of the clearest signs of a British or South Asian accent.",
+    tip: "When a T sits between vowels and the next syllable is unstressed, tap the ridge behind your top teeth once, fast, like a soft D. water = WAH-der, city = SIH-dee. A stressed T, as in 'attack', stays a full T.",
+    pairs: [["latter","ladder"],["writer","rider"],["metal","medal"]],
+    pairNote: "In American English these pairs can sound almost the same, so it is fine if the recognizer hears either word.",
+    sentences: ["Put a little water in the bottle.", "I got a lot of it at a better price.", "What a beautiful city at night."] },
+  { id: "r", sym: "ɹ ɝ", title: "American R: car, bird, work", why: "American English pronounces R after vowels. Dropping it, or tapping it with the tongue tip, sounds British or foreign.",
+    tip: "Pull your tongue back and bunch it up. The tip touches nothing. Round your lips a little. In 'her', 'bird' and 'work' the vowel and the R are one sound: ɝ.",
+    words: ["car", "hard", "bird", "work", "world", "girl", "never", "Thursday"],
+    sentences: ["Her brother works hard every morning.", "The first girl in the third row heard it.", "Are you sure the car is far from here?"] },
+  { id: "ih", sym: "ɪ iː", title: "ship vs sheep", why: "Merging these two changes meanings, and a few of the pairs cause real embarrassment.",
+    tip: "iː (sheep): smile, tighten your tongue, hold it longer. ɪ (ship): relax your face, drop your jaw a little, keep it short.",
+    pairs: [["ship","sheep"],["live","leave"],["fit","feet"],["bit","beat"],["sit","seat"],["hill","heel"]],
+    sentences: ["Please sit in this seat.", "Did you leave or live here?", "The big ship is filled with sheep."] },
+  { id: "ae", sym: "æ ɛ", title: "cat vs bet", why: "American æ is wide and open. Many learners pronounce 'bad' and 'bed' the same.",
+    tip: "æ (cat): drop your jaw low, flatten your tongue forward, smile slightly. ɛ (bet): jaw only halfway down.",
+    pairs: [["bad","bed"],["man","men"],["sat","set"],["pan","pen"],["had","head"]],
+    sentences: ["That black cat sat on my hat.", "Can you pass the salad, Dan?", "The man sent ten letters."] },
+  { id: "ah", sym: "ɑ", title: "Open O: hot, stop", why: "Americans say 'hot' and 'stop' with an open 'ah', not the rounded British 'o'.",
+    tip: "Open your mouth tall, relax your lips (no rounding), and say 'ah' as in 'father'. hot = HAHT, job = JAHB.",
+    pairs: [["hat","hot"],["cap","cop"],["sack","sock"],["black","block"]],
+    sentences: ["Stop the clock, I got the job.", "Not a lot of hot coffee left.", "Bob locked the box on top."] },
+  { id: "schwa", sym: "ə", title: "Schwa and reductions", why: "Americans shrink unstressed vowels and small words. Giving every syllable full weight sounds robotic.",
+    tip: "Unstressed vowels become a short, lazy 'uh': about = uh-BOUT, today = tuh-DAY. Small words shrink: to = tuh, and = n, for = fer, of = uv, can = kn.",
+    words: ["about", "banana", "today", "problem", "family", "chocolate"],
+    sentences: ["I want to go to the store for a cup of coffee.", "Bread and butter is fine for me.", "I can see what you mean."] },
+  { id: "stress", sym: "ˈ", title: "Word stress", why: "Stressing the wrong syllable confuses Americans more than a wrong sound does. The recognizer only half-catches this, so judge it by ear on playback.",
+    tip: "Make the stressed syllable longer, louder and higher, and shrink the others. PHO-to-graph, pho-TOG-ra-phy, pho-to-GRAPH-ic. Noun REC-ord, verb re-CORD.",
+    words: ["photograph", "photography", "development", "comfortable", "vegetable", "determine", "hotel", "event"],
+    sentences: ["I want to record a new record.", "Please present the present to her.", "The development team is comfortable with it."] },
+  { id: "link", sym: "‿", title: "Linking", why: "Americans join words into one stream. Pausing between every word makes you sound like you are reading aloud.",
+    tip: "Carry a final consonant onto the next word when it starts with a vowel: turn it off = tur-ni-doff, pick it up = pi-ki-dup. With a flap T: get it = ge-dit.",
+    sentences: ["Turn it off and pick it up.", "Check it out, it is all over.", "What are you up to?", "Hold on a minute."] }
+];
+
+// ---------- state ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const KEY = "sayItAmerican.v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+let current = "th";
+try { current = localStorage.getItem(KEY + ".lesson") || "th"; } catch (e) {}
+let busy = false;
+let voices = [];
+
+// ---------- items ----------
+function itemsOf(lesson) {
+  const out = [];
+  (lesson.pairs || []).forEach(([a, b]) => {
+    out.push({ text: a, vs: b, kind: "pair", lesson: lesson.id });
+    out.push({ text: b, vs: a, kind: "pair", lesson: lesson.id });
+  });
+  (lesson.words || []).forEach(w => out.push({ text: w, kind: "word", lesson: lesson.id }));
+  (lesson.sentences || []).forEach(s => out.push({ text: s, kind: "sentence", lesson: lesson.id }));
+  return out;
+}
+const ALL = LESSONS.flatMap(itemsOf);
+
+function dailyMix() {
+  const scored = ALL.map(it => ({ it, s: store[it.text] ? store[it.text].best : -1, r: Math.random() }));
+  scored.sort((a, b) => (a.s - b.s) || (a.r - b.r));
+  return scored.slice(0, 6).map(x => x.it);
+}
+
+// ---------- text comparison ----------
+const NUM = { "0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","3rd":"third","1st":"first" };
+function words(s) {
+  return s.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ")
+    .split(/\s+/).filter(Boolean).map(w => NUM[w] || w.replace(/^'+|'+$/g, ""));
+}
+function compare(target, heard) {
+  const T = words(target), H = words(heard);
+  const dp = Array.from({ length: T.length + 1 }, () => new Array(H.length + 1).fill(0));
+  for (let i = T.length - 1; i >= 0; i--)
+    for (let j = H.length - 1; j >= 0; j--)
+      dp[i][j] = T[i] === H[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const ok = new Array(T.length).fill(false);
+  let i = 0, j = 0;
+  while (i < T.length && j < H.length) {
+    if (T[i] === H[j]) { ok[i] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  const matched = ok.filter(Boolean).length;
+  return { T, ok, score: T.length ? Math.round(100 * matched / T.length) : 0 };
+}
+
+// ---------- speech out ----------
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const all = speechSynthesis.getVoices();
+  voices = all.filter(v => /^en[-_]US/i.test(v.lang));
+  if (!voices.length) voices = all.filter(v => /^en/i.test(v.lang));
+  const sel = document.getElementById("voiceSel");
+  const prefer = /(Google US English|Samantha|Aria|Jenny|Guy|Ava|Allison|Zoe)/i;
+  let saved = null;
+  try { saved = localStorage.getItem(KEY + ".voice"); } catch (e) {}
+  sel.innerHTML = "";
+  voices.forEach((v, i) => {
+    const o = document.createElement("option");
+    o.value = v.name; o.textContent = v.name + " (" + v.lang + ")";
+    sel.appendChild(o);
+  });
+  if (!voices.length) { const o = document.createElement("option"); o.textContent = "No US English voice found"; sel.appendChild(o); return; }
+  const pick = voices.find(v => v.name === saved) || voices.find(v => prefer.test(v.name)) || voices[0];
+  sel.value = pick.name;
+}
+function speak(text, rate) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(v => v.name === document.getElementById("voiceSel").value);
+  if (v) u.voice = v;
+  u.lang = v ? v.lang : "en-US";
+  u.rate = rate;
+  speechSynthesis.speak(u);
+}
+
+// ---------- speech in ----------
+async function practice(item, row) {
+  if (busy) return;
+  busy = true;
+  const btn = row.querySelector("[data-act=speak]");
+  const out = row.querySelector(".result");
+  btn.textContent = "Listening…"; btn.classList.add("rec");
+  document.querySelectorAll("[data-act=speak]").forEach(b => { if (b !== btn) b.disabled = true; });
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+
+  let stream = null, recorder = null, chunks = [];
+  const keep = document.getElementById("keepAudio").checked;
+  if (keep && navigator.mediaDevices && window.MediaRecorder) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.start();
+    } catch (e) { stream = null; recorder = null; }
+  }
+
+  const finish = (heard, err) => {
+    const done = () => {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      const url = chunks.length ? URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || "audio/webm" })) : null;
+      showResult(item, row, out, heard, err, url);
+      btn.textContent = "Speak"; btn.classList.remove("rec");
+      document.querySelectorAll("[data-act=speak]").forEach(b => b.disabled = false);
+      busy = false;
+    };
+    if (recorder && recorder.state !== "inactive") { recorder.onstop = done; recorder.stop(); } else done();
+  };
+
+  if (!SR) {
+    // No recognizer: record a fixed window so the learner can still compare by ear.
+    const secs = Math.min(8, 2 + words(item.text).length * 0.6);
+    btn.textContent = "Recording " + Math.round(secs) + "s…";
+    setTimeout(() => finish(null, recorder ? "no-sr" : "no-mic"), secs * 1000);
+    return;
+  }
+
+  const rec = new SR();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
+  let heard = null, err = null;
+  rec.onresult = e => { heard = e.results[0][0].transcript; };
+  rec.onerror = e => { err = e.error; };
+  rec.onend = () => finish(heard, heard ? null : (err || "no-speech"));
+  try { rec.start(); } catch (e) { finish(null, "start-failed"); }
+}
+
+const ERRORS = {
+  "no-speech": "Nothing was heard. Press Speak, then start talking within a second or two.",
+  "not-allowed": "Microphone access is blocked. Allow it in your browser's site settings, then reload.",
+  "service-not-allowed": "The speech recognizer is blocked in this browser. Use Chrome or Edge on desktop or Android, or Safari on iPhone.",
+  "audio-capture": "This browser can't record and transcribe at the same time. Untick 'Keep my recording' and try again.",
+  "network": "The recognizer needs an internet connection. Check your connection and try again.",
+  "no-sr": "This browser has no speech recognizer, so there's no score. Play back your recording and compare it with the model.",
+  "no-mic": "No microphone is available. Check that one is connected and allowed for this page.",
+  "start-failed": "The recognizer didn't start. Wait a second and press Speak again."
+};
+
+function showResult(item, row, out, heard, err, url) {
+  out.innerHTML = "";
+  if (heard) {
+    const c = compare(item.text, heard);
+    const line = document.createElement("div");
+    c.T.forEach((w, i) => {
+      const s = document.createElement("span");
+      s.className = "w " + (c.ok[i] ? "ok" : "miss");
+      s.textContent = w;
+      line.appendChild(s);
+    });
+    out.appendChild(line);
+    const h = document.createElement("div");
+    h.className = "heard";
+    h.textContent = "Recognizer heard: “" + heard + "”";
+    out.appendChild(h);
+    if (item.vs && words(heard).join(" ") === words(item.vs).join(" ")) {
+      const n = document.createElement("div");
+      n.textContent = "That came out as “" + item.vs + "”, the other word in the pair. Reread the tip above and exaggerate the difference.";
+      out.appendChild(n);
+    }
+    const rec = store[item.text] || { best: 0, last: 0, tries: 0 };
+    rec.tries++; rec.last = c.score; rec.best = Math.max(rec.best, c.score);
+    store[item.text] = rec; save();
+    paintScore(row.querySelector(".score"), item.text);
+    renderNav(); renderStats();
+  } else if (err) {
+    const e = document.createElement("div");
+    e.textContent = ERRORS[err] || ("Recognition error: " + err);
+    out.appendChild(e);
+  }
+  if (url) {
+    const a = document.createElement("audio");
+    a.controls = true; a.src = url;
+    const lab = document.createElement("div");
+    lab.className = "heard"; lab.textContent = "Your recording. Play it right after the model and compare:";
+    out.appendChild(lab); out.appendChild(a);
+  }
+}
+
+// ---------- rendering ----------
+function paintScore(el, text) {
+  const r = store[text];
+  el.className = "score";
+  if (!r) { el.textContent = "new"; el.title = "Not practiced yet"; return; }
+  el.textContent = r.best + "%";
+  el.title = "Best " + r.best + "% · last " + r.last + "% · " + r.tries + " tries";
+  el.classList.add(r.best >= 90 ? "hi" : r.best < 60 ? "lo" : "mid");
+}
+
+function itemRow(item) {
+  const row = document.createElement("div");
+  row.className = "item";
+  const top = document.createElement("div"); top.className = "item-top";
+  const p = document.createElement("div"); p.className = "phrase"; p.textContent = item.text;
+  if (item.vs) { const s = document.createElement("small"); s.textContent = "vs " + item.vs; p.appendChild(s); }
+  const score = document.createElement("span"); paintScore(score, item.text);
+  const btns = document.createElement("div"); btns.className = "btns";
+  const mk = (label, act, cls) => { const b = document.createElement("button"); b.className = "b " + (cls || ""); b.textContent = label; b.dataset.act = act; b.type = "button"; return b; };
+  const hear = mk("Hear", "hear"), slow = mk("Slow", "slow"), sp = mk("Speak", "speak", "primary");
+  hear.onclick = () => speak(item.text, 0.95);
+  slow.onclick = () => speak(item.text, 0.6);
+  sp.onclick = () => practice(item, row);
+  btns.append(hear, slow, sp);
+  top.append(p, score, btns);
+  const res = document.createElement("div"); res.className = "result"; res.setAttribute("aria-live", "polite");
+  row.append(top, res);
+  return row;
+}
+
+function lessonAvg(id) {
+  const its = id === "mix" ? [] : ALL.filter(i => i.lesson === id);
+  const done = its.filter(i => store[i.text]);
+  if (!done.length) return "";
+  return Math.round(done.reduce((a, i) => a + store[i.text].best, 0) / done.length) + "%";
+}
+
+function renderNav() {
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  const entries = [{ id: "mix", sym: "★", title: "Daily mix" }].concat(LESSONS);
+  entries.forEach(l => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "navbtn";
+    b.setAttribute("aria-current", String(l.id === current));
+    b.innerHTML = '<span class="sym"></span><span class="t"></span><span class="meter"></span>';
+    b.querySelector(".sym").textContent = l.sym;
+    b.querySelector(".t").textContent = l.id === "mix" ? l.title : l.title.split(":")[0];
+    b.querySelector(".meter").textContent = lessonAvg(l.id);
+    b.onclick = () => { current = l.id; try { localStorage.setItem(KEY + ".lesson", current); } catch (e) {} renderNav(); renderLesson(); };
+    nav.appendChild(b);
+  });
+}
+
+function section(title, items, note) {
+  const frag = document.createDocumentFragment();
+  if (!items.length) return frag;
+  const h = document.createElement("h3"); h.textContent = title; frag.appendChild(h);
+  if (note) { const n = document.createElement("div"); n.className = "how"; n.textContent = note; frag.appendChild(n); }
+  const box = document.createElement("div"); box.className = "items";
+  items.forEach(it => box.appendChild(itemRow(it)));
+  frag.appendChild(box);
+  return frag;
+}
+
+function renderLesson() {
+  const el = document.getElementById("lesson");
+  el.innerHTML = "";
+  if (current === "mix") {
+    el.innerHTML = '<div class="lesson-head"><div class="big-ipa">★</div><div><h2>Daily mix</h2><p>Your six lowest-scoring or untried items, from every sound.</p></div></div>';
+    const again = document.createElement("button"); again.className = "b"; again.type = "button"; again.textContent = "New mix";
+    again.style.alignSelf = "flex-start";
+    again.onclick = renderLesson; el.appendChild(again);
+    el.appendChild(section("Today's drills", dailyMix()));
+  } else {
+    const l = LESSONS.find(x => x.id === current) || LESSONS[0];
+    const head = document.createElement("div"); head.className = "lesson-head";
+    head.innerHTML = '<div class="big-ipa"></div><div><h2></h2><p></p></div>';
+    head.querySelector(".big-ipa").textContent = l.sym;
+    head.querySelector("h2").textContent = l.title;
+    head.querySelector("p").textContent = l.why;
+    const tip = document.createElement("div"); tip.className = "tip";
+    tip.innerHTML = "<strong>Mouth position</strong>"; tip.appendChild(document.createTextNode(l.tip));
+    el.append(head, tip);
+    const its = itemsOf(l);
+    el.appendChild(section("Minimal pairs", its.filter(i => i.kind === "pair"), l.pairNote));
+    el.appendChild(section("Words", its.filter(i => i.kind === "word")));
+    el.appendChild(section("Sentences", its.filter(i => i.kind === "sentence")));
+  }
+  const own = document.createElement("div");
+  own.innerHTML = '<h3>Your own sentence</h3>';
+  const ta = document.createElement("textarea"); ta.id = "ownText"; ta.placeholder = "Type something you say at work, e.g. “I'd like to walk you through the quarterly portfolio returns.”";
+  const holder = document.createElement("div");
+  const go = document.createElement("button"); go.className = "b"; go.type = "button"; go.textContent = "Practice this";
+  go.onclick = () => { const t = ta.value.trim(); if (!t) return; holder.innerHTML = ""; holder.appendChild(itemRow({ text: t, kind: "own" })); };
+  own.append(ta, go, holder);
+  own.style.display = "flex"; own.style.flexDirection = "column"; own.style.gap = "8px"; own.style.alignItems = "flex-start";
+  el.appendChild(own);
+}
+
+function renderStats() {
+  const recs = Object.values(store);
+  document.getElementById("statTried").textContent = recs.length;
+  document.getElementById("statTries").textContent = recs.reduce((a, r) => a + r.tries, 0);
+  document.getElementById("statAvg").textContent = recs.length ? Math.round(recs.reduce((a, r) => a + r.best, 0) / recs.length) + "%" : "–";
+}
+
+function checkSupport() {
+  const msgs = [];
+  if (!SR) msgs.push("This browser has no speech recognizer, so you won't get scores. Hear, Slow and recording playback still work. For scores, use Chrome or Edge on desktop or Android, or Safari on iPhone.");
+  if (!("speechSynthesis" in window)) msgs.push("This browser can't play the model voice.");
+  if (location.protocol === "file:") msgs.push("You opened this as a local file. The microphone may ask for permission every time. Hosting it on GitHub Pages or Netlify (both free) stops that.");
+  const box = document.getElementById("support");
+  if (msgs.length) { box.textContent = msgs.join(" "); box.hidden = false; }
+}
+
+document.getElementById("voiceSel").addEventListener("change", e => { try { localStorage.setItem(KEY + ".voice", e.target.value); } catch (er) {} });
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+checkSupport();
+renderNav();
+renderLesson();
+renderStats();
+</script>
+</body>
+</html>
